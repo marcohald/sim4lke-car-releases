@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIM4LKE – Anmeldung</title>
+<style>
+ body{margin:0;font-family:system-ui,sans-serif;background:#0f1317;color:#e6edf3;display:flex;min-height:100vh;align-items:center;justify-content:center}
+ .c{max-width:420px;padding:24px;text-align:center}
+ .code{font:700 44px/1.2 ui-monospace,monospace;letter-spacing:2px;margin:18px 0;padding:14px;border-radius:12px;background:#1a2129;user-select:all}
+ button{width:100%;font-size:20px;font-weight:700;padding:18px;border:0;border-radius:12px;background:#2ea043;color:#fff}
+ p{color:#8b98a5;font-size:15px;line-height:1.5} a{color:#3fa7ff}
+</style></head><body><div class="c">
+<h2>SIM4LKE Logger – Anmeldung</h2>
+<p>Dein Code:</p><div class="code" id="code">–</div>
+<button id="go">Code kopieren &amp; weiter</button>
+<p id="msg">Auf der nächsten Seite anmelden, ins Code-Feld tippen und <b>Einfügen</b> wählen.</p>
+<p><a id="direct" href="#">Ohne Kopieren weiter</a></p>
+</div>
+<script>
+ // Nur diese Anmeldeseiten sind erlaubt (kein offener Redirect)
+ const ALLOWED = ["https://github.com/login/device", "https://www.google.com/device", "https://google.com/device"];
+ const code = decodeURIComponent(location.hash.slice(1)).replace(/[^A-Za-z0-9-]/g, "").slice(0, 16);
+ const u = new URLSearchParams(location.search).get("u") || "";
+ const target = ALLOWED.find(a => u === a || u.startsWith(a + "?")) ? u : ALLOWED[u.includes("google") ? 1 : 0];
+ document.getElementById("code").textContent = code || "–";
+ document.getElementById("direct").href = target;
+ document.getElementById("go").onclick = async () => {
+   try { await navigator.clipboard.writeText(code); }
+   catch (e) { const t = document.createElement("textarea"); t.value = code; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
+   document.getElementById("msg").textContent = "Kopiert! Weiter zur Anmeldung …";
+   setTimeout(() => location.href = target, 400);
+ };
+</script></body></html>
